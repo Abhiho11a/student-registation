@@ -1,8 +1,5 @@
 <?php
-session_start();
-// Generate a unique token per form render to prevent duplicate submissions on refresh
-$submissionToken = bin2hex(random_bytes(16));
-$_SESSION['valid_submission_token'] = $submissionToken;
+// The form is deliberately self-contained: process.php handles the POST request.
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -10,48 +7,50 @@ $_SESSION['valid_submission_token'] = $submissionToken;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Online student registration form">
-    <title>Student Registration | BIT College</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Student Registration | Bit College</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
     <main class="page-shell">
         <header class="site-header">
-            <a class="brand" href="index.php" aria-label="BIT College home">
-                <span class="brand-mark" aria-hidden="true">N</span>
-                <span><strong>BIT</strong><small>COLLEGE</small></span>
+            <a class="brand" href="index.php" aria-label="Northstar College home">
+                <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" focusable="false"><path d="M7 24V8h3.2l11.6 10.8V8H25v16h-3L10.4 13V24H7Z"/></svg></span>
+                <span class="brand-wordmark"><strong>Northstar</strong><small>COLLEGE</small></span>
             </a>
-            <div class="header-actions">
-                <span class="header-note">Admissions · Student Registration</span>
-                <button type="button" id="toggleHistoryBtn" class="button button-secondary button-sm" aria-expanded="false" aria-controls="historyDrawer">
-                    Past Submissions <span id="historyBadge" class="count-badge">0</span>
-                </button>
-            </div>
+            <div class="header-right"><span class="header-note"><span class="online-dot"></span> Admissions portal</span><span class="header-divider"></span><span class="secure-label">Secure application</span></div>
         </header>
 
-        <!-- Collapsible Past Submissions Drawer (populated from localStorage) -->
-        <section id="historyDrawer" class="history-drawer" aria-labelledby="history-heading" hidden>
-            <div class="history-header">
-                <div>
-                    <p class="eyebrow">LOCAL BROWSER ARCHIVE</p>
-                    <h2 id="history-heading">Previously Submitted Applications</h2>
-                </div>
-                <div class="history-controls">
-                    <button type="button" id="clearHistoryBtn" class="button button-danger-outline button-sm" hidden>Clear All</button>
-                    <button type="button" id="closeHistoryBtn" class="button button-secondary button-sm">Hide</button>
-                </div>
-            </div>
-            <div id="historyList" class="history-list"></div>
-        </section>
-
         <section class="intro" aria-labelledby="page-title">
-            <p class="eyebrow">STUDENT APPLICATION</p>
-            <h1 id="page-title">Start your next chapter.</h1>
-            <p>Complete the form below to submit your student registration details. Fields marked <span class="required-mark">*</span> are required.</p>
+            <div class="intro-copy">
+                <p class="eyebrow"><span class="eyebrow-line"></span> THE FIRST STEP</p>
+                <h1 id="page-title">Your future<br><em>starts here.</em></h1>
+                <p class="intro-description">A few details are all it takes to begin. Tell us about yourself and your academic journey.</p>
+                <div class="intro-meta"><span class="meta-icon" aria-hidden="true">✦</span><span>About 3 minutes to complete</span><span class="meta-separator">·</span><span>Required fields marked <b>*</b></span></div>
+            </div>
+            <aside class="intro-art" aria-label="Application overview">
+                <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+                <div class="art-stamp">N<span>°</span></div>
+                <div class="art-card">
+                    <div class="art-card-top"><span class="art-card-label">YOUR APPLICATION</span><span class="art-card-status"><i></i> READY TO BEGIN</span></div>
+                    <div class="art-illustration" aria-hidden="true">
+                        <svg viewBox="0 0 260 150" role="img" focusable="false">
+                            <path class="art-sun" d="M183 29a19 19 0 1 0 0 38 19 19 0 0 0 0-38Z"/>
+                            <path class="art-hill-back" d="M0 119 54 66l34 34 40-57 73 76H0Z"/>
+                            <path class="art-hill-front" d="m71 119 47-56 62 56H71Z"/>
+                            <path class="art-page" d="M104 40h40a8 8 0 0 1 8 8v56h-56V48a8 8 0 0 1 8-8Z"/>
+                            <path class="art-page-line" d="M109 57h28M109 67h28M109 77h18"/>
+                            <path class="art-cap" d="m91 47 33-14 34 14-34 15-33-15Z"/>
+                            <path class="art-cap-tassel" d="M158 47v17m0 0h-5"/>
+                            <circle class="art-spark" cx="64" cy="52" r="3"/><circle class="art-spark" cx="203" cy="85" r="2.5"/>
+                        </svg>
+                    </div>
+                    <div class="art-card-bottom"><div><strong>One form.</strong><span>A world of possibilities.</span></div><span class="art-arrow" aria-hidden="true">↗</span></div>
+                </div>
+                <div class="art-note"><span class="note-check">✓</span><span><strong>Your details,</strong><br>handled with care</span></div>
+            </aside>
         </section>
 
         <form id="registrationForm" class="form-card" action="process.php" method="post" novalidate>
-            <input type="hidden" name="submission_token" value="<?= htmlspecialchars($submissionToken, ENT_QUOTES, 'UTF-8') ?>">
-
             <div id="clientErrors" class="alert alert-error" role="alert" aria-live="polite" hidden>
                 <strong>Please review the following:</strong>
                 <ul id="errorList"></ul>
@@ -164,17 +163,18 @@ $_SESSION['valid_submission_token'] = $submissionToken;
             </section>
 
             <div class="form-footer">
-                <p class="privacy-note"><span aria-hidden="true">🔒</span> Submitted forms are saved locally in your browser's storage for easy review.</p>
+                <p class="privacy-note"><span aria-hidden="true">🔒</span> Your details are only used for this registration demonstration.</p>
                 <div class="button-row">
                     <button type="reset" class="button button-secondary">Reset form</button>
                     <button type="submit" class="button button-primary">Submit application <span aria-hidden="true">→</span></button>
                 </div>
             </div>
         </form>
-        <footer class="site-footer">© 2026 BIT College · Student Registration <br>Designed and Developed By <b> Abhishek Holla </b> CSE 5th Sem</footer>
+        <footer class="site-footer">© 2026 Northstar College · Student Registration</footer>
     </main>
 
+    <!-- jQuery is used by js/script.js for form validation and confirmation. Internet is required for this CDN file. -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
-    <script src="script.js"></script>
+    <script src="js/script.js"></script>
 </body>
 </html>
